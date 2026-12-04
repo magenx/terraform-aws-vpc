@@ -4,7 +4,8 @@
 ////////////////////////////////////////////////////////[ SECURITY GROUPS ]///////////////////////////////////////////////
 
 # # ---------------------------------------------------------------------------------------------------------------------#
-# Create security group and rules for NAT EC2
+# Create security group and rules for NAT EC2. The instance has a public Elastic IP, so it admits traffic from the VPC
+# only: return traffic of the connections it translates needs no inbound rule (security groups are stateful).
 # # ---------------------------------------------------------------------------------------------------------------------#
 resource "aws_security_group" "nat_gateway" {
   name        = "${var.project}-nat-gateway-sg"
@@ -16,15 +17,17 @@ resource "aws_security_group" "nat_gateway" {
 }
 
 resource "aws_vpc_security_group_ingress_rule" "nat_gateway" {
-  description       = "Security group rules for NAT EC2 ingress"
+  description       = "Security group rules for NAT EC2 ingress from the VPC"
   security_group_id = aws_security_group.nat_gateway.id
   ip_protocol       = "-1"
-  cidr_ipv4         = "0.0.0.0/0"
+  cidr_ipv4         = aws_vpc.this.cidr_block
   tags = {
     Name = "${var.project}-nat-gateway-ingress-sg"
   }
 }
 
+# The NAT instance forwards VPC traffic to any internet destination.
+#trivy:ignore:AWS-0104
 resource "aws_vpc_security_group_egress_rule" "nat_gateway" {
   description       = "Security group rules for NAT EC2 egress"
   security_group_id = aws_security_group.nat_gateway.id
