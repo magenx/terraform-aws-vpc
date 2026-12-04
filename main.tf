@@ -17,12 +17,13 @@ resource "aws_vpc" "this" {
 # ---------------------------------------------------------------------------------------------------------------------#
 # Create PUBLIC subnets for each AZ in our dedicated VPC
 # ---------------------------------------------------------------------------------------------------------------------#
+# No public IP on launch: the NAT instances get theirs from an Elastic IP, and nothing else launches here.
 resource "aws_subnet" "public" {
   for_each                = data.aws_availability_zone.available
   vpc_id                  = aws_vpc.this.id
   availability_zone       = each.key
   cidr_block              = cidrsubnet(aws_vpc.this.cidr_block, 8, var.az_number[each.value.name_suffix])
-  map_public_ip_on_launch = true
+  map_public_ip_on_launch = false
   tags = {
     Name = "${var.project}-public-subnet-${each.key}"
   }
