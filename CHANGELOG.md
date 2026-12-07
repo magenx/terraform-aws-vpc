@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.2.1](https://github.com/magenx/terraform-aws-vpc/compare/v1.2.0...v1.2.1) (2026-12-07)
+
+
+### Bug Fixes
+
+* Restrict NAT access, scope the SSM setup per project, drop unused endpoint SG ([#40](https://github.com/magenx/terraform-aws-vpc/issues/40)) ([b256347](https://github.com/magenx/terraform-aws-vpc/commit/b256347e28e3f750e2b708e514b16f6d9518e56d))
+
 ## [1.2.0](https://github.com/magenx/terraform-aws-vpc/compare/v1.1.5...v1.2.0) (2025-11-11)
 
 
