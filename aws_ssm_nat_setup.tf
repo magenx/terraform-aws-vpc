@@ -3,22 +3,25 @@
 ////////////////////////////////////////////////////////[ SSM AUTOMATION ]////////////////////////////////////////////////
 
 # # ---------------------------------------------------------------------------------------------------------------------#
-# Create SSM document association with EC2 NAT tag
+# Create SSM document association with this module's NAT instances only. A tag target would also match the NAT
+# instances of other projects in the same account and region.
 # # ---------------------------------------------------------------------------------------------------------------------#
 resource "aws_ssm_association" "nat_setup" {
-  name = aws_ssm_document.nat_setup.name
+  name             = aws_ssm_document.nat_setup.name
+  association_name = "${var.project}-EC2NATSetup"
   targets {
-    key    = "tag:EC2NAT"
-    values = ["true"]
+    key    = "InstanceIds"
+    values = [for instance in aws_instance.nat_gateway : instance.id]
   }
   document_version    = "$LATEST"
   compliance_severity = "HIGH"
 }
 # # ---------------------------------------------------------------------------------------------------------------------#
-# Create SSM document to configure EC2 NAT
+# Create SSM document to configure EC2 NAT. Document names are unique per account and region, so the name carries the
+# project: several projects or environments can share an account.
 # # ---------------------------------------------------------------------------------------------------------------------#
 resource "aws_ssm_document" "nat_setup" {
-  name            = "EC2NATSetup"
+  name            = "${var.project}-EC2NATSetup"
   document_type   = "Command"
   document_format = "YAML"
   lifecycle {
@@ -59,8 +62,7 @@ resource "aws_ssm_document" "nat_setup" {
               *nat
               :PREROUTING ACCEPT [0:0]
               :POSTROUTING ACCEPT [0:0]
-              -A POSTROUTING -o $INTERFACE -j MASQUERADE
-              -A POSTROUTING -s 10.0.0.0/16 -o $INTERFACE -j MASQUERADE
+              -A POSTROUTING -s ${var.cidr_block} -o $INTERFACE -j MASQUERADE
               COMMIT
               EONAT
               # Enable and configure UFW defaults
